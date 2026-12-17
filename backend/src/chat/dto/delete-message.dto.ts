@@ -22,4 +22,3 @@ export class DeleteMessageDto {
   @IsUUID('4', { message: 'senderId must be a valid UUID' })
   senderId?: string;
 }
-

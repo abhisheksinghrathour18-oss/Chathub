@@ -1,11 +1,42 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { UserChatsResult, UserService } from './user.service';
+import { ListUsersResult, UserChatsResult, UserService } from './user.service';
 
 @ApiTags('User')
 @Controller('user')
 export class UserController {
   constructor(private readonly userService: UserService) {}
+
+  /**
+   * List all registered users (for user-switcher & member picker UI)
+   * GET /api/user
+   */
+  @Get()
+  @ApiOperation({
+    summary: 'List all registered users',
+    description:
+      'Returns all users from PostgreSQL ordered alphabetically by name for UI user switching and member selection.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'List of all users in PostgreSQL.',
+    schema: {
+      example: {
+        users: [
+          {
+            id: '78a15aac-0d92-4ca9-ab67-70a78b569581',
+            email: 'abhisheksharma@example.com',
+            name: 'Abhishek Sharma',
+            createdAt: '2026-10-20T13:45:00.000Z',
+          },
+        ],
+        totalCount: 1,
+      },
+    },
+  })
+  async listUsers(): Promise<ListUsersResult> {
+    return this.userService.listUsers();
+  }
 
   /**
    * API 6: List User Chats

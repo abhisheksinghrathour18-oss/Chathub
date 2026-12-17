@@ -19,6 +19,7 @@ describe('UserService', () => {
     const mockPrismaService = {
       user: {
         findUnique: jest.fn(),
+        findMany: jest.fn(),
       },
       chatMember: {
         findMany: jest.fn(),
@@ -41,6 +42,22 @@ describe('UserService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  it('should list all users ordered by name', async () => {
+    (prisma.user.findMany as jest.Mock).mockResolvedValue([mockUser]);
+
+    const result = await service.listUsers();
+
+    expect(result.totalCount).toBe(1);
+    expect(result.users).toEqual([
+      {
+        id: mockUser.id,
+        email: mockUser.email,
+        name: mockUser.name,
+        createdAt: mockUser.createdAt.toISOString(),
+      },
+    ]);
   });
 
   it('should throw NotFoundException if user does not exist', async () => {

@@ -12,6 +12,14 @@ async function bootstrap(): Promise<void> {
   const configService = app.get(ConfigService);
   const port = configService.get<number>('PORT', 3000);
   const globalPrefix = configService.get<string>('GLOBAL_PREFIX', 'api');
+  const corsOrigin = configService.get<string>('CORS_ORIGIN');
+
+  app.enableCors({
+    origin: corsOrigin
+      ? corsOrigin.split(',').map((origin) => origin.trim())
+      : true,
+    credentials: true,
+  });
 
   // Global prefix for all routes (e.g. /api/...)
   app.setGlobalPrefix(globalPrefix);
