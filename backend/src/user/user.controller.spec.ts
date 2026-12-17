@@ -8,6 +8,7 @@ describe('UserController', () => {
 
   beforeEach(async () => {
     const mockUserService = {
+      listUsers: jest.fn(),
       getUserChats: jest.fn(),
     };
 
@@ -27,6 +28,26 @@ describe('UserController', () => {
 
   it('should be defined', () => {
     expect(controller).toBeDefined();
+  });
+
+  it('should delegate listUsers to service and return result', async () => {
+    const mockResult = {
+      users: [
+        {
+          id: 'user-1',
+          email: 'alice@example.com',
+          name: 'Alice',
+          createdAt: '2026-10-20T00:00:00.000Z',
+        },
+      ],
+      totalCount: 1,
+    };
+    service.listUsers.mockResolvedValue(mockResult);
+
+    const result = await controller.listUsers();
+
+    expect(result).toEqual(mockResult);
+    expect(service.listUsers).toHaveBeenCalled();
   });
 
   it('should delegate getUserChats to service and return result', async () => {

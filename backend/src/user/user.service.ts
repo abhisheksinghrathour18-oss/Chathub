@@ -1,6 +1,18 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 
+export interface UserSummary {
+  id: string;
+  email: string;
+  name: string;
+  createdAt: string;
+}
+
+export interface ListUsersResult {
+  users: UserSummary[];
+  totalCount: number;
+}
+
 export interface UserChatItem {
   chatId: string;
   type?: string;
@@ -21,6 +33,30 @@ export class UserService {
   private readonly logger = new Logger(UserService.name);
 
   constructor(private readonly prisma: PrismaService) {}
+
+  async listUsers(): Promise<ListUsersResult> {
+    const records = await this.prisma.user.findMany({
+      orderBy: { name: 'asc' },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        createdAt: true,
+      },
+    });
+
+    const users: UserSummary[] = records.map((u) => ({
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      createdAt: u.createdAt.toISOString(),
+    }));
+
+    return {
+      users,
+      totalCount: users.length,
+    };
+  }
 
   async getUserChats(userId: string): Promise<UserChatsResult> {
     // 1. Verify user exists in PostgreSQL

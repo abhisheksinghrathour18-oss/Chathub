@@ -748,4 +748,17 @@ describe('Chat & User API (e2e)', () => {
     expect(deletedMsg.isDeleted).toBe(true);
     expect(deletedMsg).toHaveProperty('deletedAt');
   });
+
+  it('GET /api/user - should list all users for UI user switching', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/user')
+      .expect(200);
+
+    expect(response.body).toHaveProperty('users');
+    expect(Array.isArray(response.body.users)).toBe(true);
+    expect(response.body.totalCount).toBeGreaterThanOrEqual(4);
+    expect(
+      response.body.users.some((u: { id: string }) => u.id === userAId),
+    ).toBe(true);
+  });
 });

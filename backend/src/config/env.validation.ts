@@ -55,6 +55,10 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   FIRESTORE_EMULATOR_HOST?: string;
+
+  @IsString()
+  @IsOptional()
+  CORS_ORIGIN?: string;
 }
 
 export function validate(
